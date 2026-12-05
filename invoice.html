@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>فاتورة ضريبية — دايم</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/dayem.css">
+<style>
+  body{background:#e9edf1}
+  .bar{max-width:820px;margin:16px auto;display:flex;gap:10px;justify-content:space-between;padding:0 12px}
+  .inv{max-width:820px;margin:0 auto 30px;background:#fff;padding:32px;border-radius:14px;box-shadow:var(--sh);font-size:13.5px}
+  .inv h1{font-size:20px;margin:0}.inv .en{direction:ltr;text-align:left;color:var(--ink-2);font-size:.92em}
+  .ih{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid var(--brand);padding-bottom:14px;margin-bottom:16px}
+  .ttl{text-align:center;background:var(--brand);color:#fff;border-radius:10px;padding:8px;margin-bottom:16px;font-weight:700}
+  .ttl.cn{background:var(--bad)}
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .box{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .box h4{margin:0;padding:7px 10px;background:var(--brand-50);font-size:.95em;display:flex;justify-content:space-between}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px}
+  .kv span:nth-child(odd){color:var(--muted)}
+  table.li{width:100%;border-collapse:collapse;margin-bottom:16px}
+  table.li th,table.li td{border:1px solid var(--line);padding:8px;text-align:center}
+  table.li th{background:#f3f6f8;font-size:.88em}
+  .tot{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+  .tot table{border-collapse:collapse;min-width:300px}.tot td{padding:7px 10px;border:1px solid var(--line)}
+  .tot tr.g td{background:var(--gold-50);font-weight:700;font-size:1.08em}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .meta div{background:#f8fafb;border-radius:8px;padding:8px 10px}.meta small{display:block;color:var(--muted)}
+  .foot{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;font-size:.82em;color:var(--muted);text-align:center}
+  @media (max-width:640px){.inv{padding:16px;border-radius:0}.parties,.meta{grid-template-columns:1fr}.tot{flex-direction:column-reverse;align-items:stretch}.tot table{min-width:0;width:100%}table.li{font-size:.8em;min-width:560px}}
+  @page{size:A4;margin:10mm}
+  @media print{body{background:#fff}.inv{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}.bar{display:none}}
+</style>
+</head>
+<body>
+<div class="bar no-print"><a class="btn ghost sm" href="app.html#billing">← <span data-i18n="back"></span></a><button class="btn sm" onclick="window.print()" data-i18n="print"></button></div>
+<div id="root" class="inv"><p class="muted">…</p></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/qr.js"></script>
+<script>
+(function () {
+  var U = window.UI, esc = U.esc, E = window.DayemEngine;
+  // Invoices are always bilingual; layout stays RTL (Arabic primary).
+  document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
+  var id = new URLSearchParams(location.search).get('id'), root = document.getElementById('root');
+  function m(n) { return '<span class="num">' + Number(n).toFixed(2) + '</span>'; }
+  function fmt(ts) { var d = new Date(ts); return d.toLocaleString('en-GB', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); }
+  window.Store.init().then(function () { return window.Store.getInvoice(id); }).then(function (iv) {
+    var cn = iv.type === 'credit', std = iv.kind === 'standard';
+    var ar = cn ? 'إشعار دائن' : std ? 'فاتورة ضريبية' : 'فاتورة ضريبية مبسطة', en = cn ? 'Credit Note' : std ? 'Tax Invoice' : 'Simplified Tax Invoice';
+    document.title = ar + ' ' + iv.number;
+    var qr = iv.qr || E.zatcaTLV(iv.seller.name, iv.seller.vatNumber, iv.issuedAt, iv.total, iv.vat);
+    root.innerHTML =
+      '<div class="ih"><div>' + U.logo() + '</div><div style="text-align:left" dir="ltr">' + window.DayemQR(qr, 120) + '</div></div>' +
+      '<div class="ttl' + (cn ? ' cn' : '') + '">' + ar + ' &nbsp;|&nbsp; ' + en + '</div>' +
+      '<div class="meta"><div><small>رقم الفاتورة / Invoice No.</small><strong class="num">' + esc(iv.number) + '</strong></div><div><small>تاريخ ووقت الإصدار / Issue date & time</small><strong class="num">' + esc(fmt(iv.issuedAt)) + '</strong></div><div><small>تاريخ التوريد / Supply date</small><strong class="num">' + esc(iv.supplyDate || String(iv.issuedAt).slice(0, 10)) + '</strong></div>' +
+      (cn ? '<div style="grid-column:1/-1"><small>مرجع الفاتورة الأصلية / Original invoice · السبب / Reason</small><strong class="num">' + esc(iv.refInvoice) + '</strong> — ' + esc(iv.reason || '') + '</div>' : '') + '</div>' +
+      '<div class="parties"><div class="box"><h4><span>البائع</span><span>Seller</span></h4><div class="kv">' +
+        kv('الاسم / Name', esc(iv.seller.name) + (iv.seller.nameEn ? '<div class="en">' + esc(iv.seller.nameEn) + '</div>' : '')) + kv('الرقم الضريبي / VAT No.', '<span class="num">' + esc(iv.seller.vatNumber) + '</span>') + kv('السجل التجاري / CR', '<span class="num">' + esc(iv.seller.cr || '') + '</span>') + kv('العنوان / Address', esc(iv.seller.address || '') + (iv.seller.addressEn ? '<div class="en">' + esc(iv.seller.addressEn) + '</div>' : '')) +
+      '</div></div><div class="box"><h4><span>المشتري</span><span>Buyer</span></h4><div class="kv">' +
+        kv('الاسم / Name', esc(iv.buyer.name) + (iv.buyer.nameEn ? '<div class="en">' + esc(iv.buyer.nameEn) + '</div>' : '')) + (iv.buyer.vatNumber ? kv('الرقم الضريبي / VAT No.', '<span class="num">' + esc(iv.buyer.vatNumber) + '</span>') : '') + (iv.buyer.cr ? kv('السجل التجاري / CR', '<span class="num">' + esc(iv.buyer.cr) + '</span>') : '') + (iv.buyer.address ? kv('العنوان / Address', esc(iv.buyer.address)) : '') + kv('الدولة / Country', esc(iv.buyer.country || 'SA')) +
+      '</div></div></div>' +
+      '<div style="overflow-x:auto"><table class="li"><thead><tr><th>الوصف<br><small>Description</small></th><th>الكمية<br><small>Qty</small></th><th>سعر الوحدة<br><small>Unit price</small></th><th>الخصم<br><small>Discount</small></th><th>الخاضع للضريبة<br><small>Taxable</small></th><th>الضريبة<br><small>VAT</small></th><th>الإجمالي<br><small>Total</small></th></tr></thead><tbody>' +
+      iv.lines.map(function (l) { return '<tr><td style="text-align:start">' + esc(l.desc) + '<div class="en">' + esc(l.descEn || '') + '</div></td><td class="num">' + l.qty + '</td><td>' + m(l.unit) + '</td><td>' + m(l.discount || 0) + '</td><td>' + m(l.net) + '</td><td>' + m(l.vat) + ' <small class="num">(' + l.vatRate + '%)</small></td><td>' + m(l.total) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' +
+      '<div class="tot"><div class="small muted" style="max-width:340px">العملة: ريال سعودي · Currency: SAR' + (iv.promoCode ? '<br>كود الخصم / Promo: <span class="num">' + esc(iv.promoCode) + '</span>' : '') + '<br>طريقة الدفع / Payment: ' + esc(iv.method || '') + '<br>الحالة / Status: ' + esc(iv.status || '') + '</div><table>' +
+        tr('الإجمالي قبل الخصم', 'Subtotal', m(iv.subtotal)) + tr('الخصم', 'Discount', m(iv.discount || 0)) + tr('الإجمالي الخاضع للضريبة', 'Total taxable amount (excl. VAT)', m(iv.net)) + tr('ضريبة القيمة المضافة ' + iv.vatRate + '%', 'VAT ' + iv.vatRate + '%', m(iv.vat)) +
+        '<tr class="g"><td>الإجمالي شامل الضريبة<br><small>Total incl. VAT</small></td><td>' + m(iv.total) + ' ر.س</td></tr></table></div>' +
+      '<div class="foot">' + esc(iv.seller.name) + ' · الرقم الضريبي <span class="num">' + esc(iv.seller.vatNumber) + '</span> · س.ت <span class="num">' + esc(iv.seller.cr || '') + '</span><br>فاتورة إلكترونية صادرة من نظام دايم · Electronic invoice generated by Dayem</div>';
+    function kv(a, b) { return '<span>' + a + '</span><span>' + b + '</span>'; }
+    function tr(a, b, c) { return '<tr><td>' + a + '<br><small class="muted">' + b + '</small></td><td>' + c + '</td></tr>'; }
+  }).catch(function (e) { root.innerHTML = '<div class="alert bad">' + esc(U.humanError(e)) + ' — <a href="app.html">' + esc(window.t('login')) + '</a></div>'; });
+})();
+</script>
+</body>
+</html>

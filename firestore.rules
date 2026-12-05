@@ -1,0 +1,63 @@
+rules_version = '2';
+// Dayem security rules — every business sees only its own data.
+// Money, invoices, plans, promo codes and message sending are server-only (Cloud Functions).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function myTenant() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tenantId; }
+    function member(tid) { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && myTenant() == tid; }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    match /users/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
+    match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
+
+    match /tenants/{tid} {
+      allow read: if member(tid) || isAdmin();
+      // owners may edit only their profile and sending preferences — never plan, status, dates, usage or channels
+      allow update: if member(tid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profile', 'settings', 'name'])
+        && (!('name' in request.resource.data) || str(request.resource.data.name, 120));
+      allow create, delete: if false;
+
+      match /customers/{id} {
+        allow read: if member(tid) || isAdmin();
+        allow delete: if member(tid);
+        allow create, update: if member(tid)
+          && str(request.resource.data.name, 120)
+          && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{8,15}$')
+          && request.resource.data.size() <= 25;
+      }
+      match /contracts/{id} {
+        allow read: if member(tid) || isAdmin();
+        allow delete: if member(tid);
+        allow create, update: if member(tid) && str(request.resource.data.customerId, 64)
+          && request.resource.data.endDate is string && request.resource.data.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.size() <= 25;
+      }
+      match /templates/{id} {
+        allow read: if member(tid) || isAdmin();
+        allow delete: if member(tid);
+        allow create, update: if member(tid) && str(request.resource.data.body, 1000) && request.resource.data.kind in ['service', 'promo'];
+      }
+      match /{col}/{id} {
+        allow read: if (member(tid) || isAdmin()) && col in ['rules', 'offers', 'campaigns', 'messages'];
+        // campaigns may not be marked as sent by the client
+        allow create, update: if member(tid) && col in ['rules', 'offers', 'campaigns']
+          && request.resource.data.size() <= 25
+          && (col != 'campaigns' || request.resource.data.status in ['draft', 'scheduled']);
+        allow delete: if member(tid) && col in ['rules', 'offers', 'campaigns'];
+      }
+    }
+
+    match /plans/{id} { allow read: if true; allow write: if false; }
+    match /settings/public { allow read: if true; allow write: if false; }
+    match /settings/{doc} { allow read: if isAdmin(); allow write: if false; }
+    match /promoCodes/{id} { allow read: if isAdmin(); allow write: if false; }
+    match /invoices/{id} { allow read: if isAdmin() || (signedIn() && resource.data.tenantId == myTenant()); allow write: if false; }
+    match /payments/{id} { allow read: if isAdmin() || (signedIn() && resource.data.tenantId == myTenant()); allow write: if false; }
+    match /tenants/{tid}/{path=**} { allow read: if isAdmin(); }
+    match /{col}/{id} { allow read: if isAdmin() && col in ['audit', 'counters', 'channelIndex', 'providerIndex']; allow write: if false; }
+  }
+}
