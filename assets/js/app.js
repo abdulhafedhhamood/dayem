@@ -19,13 +19,14 @@
   /* ---------- boot ---------- */
   function boot() {
     S.init().then(function () { return S.session(); }).then(function (s) {
-      if (!s || s.role === 'admin' && !s.tenantId) return window.Auth.render({ role: 'owner', onDone: start });
+      if (!s) return window.Auth.render({ role: 'owner', onDone: start });
       start(s);
     }).catch(fatal);
   }
   function fatal(e) { console.error(e); document.body.innerHTML = '<div class="auth-wrap"><div class="card auth center"><h2>' + esc(t('error_generic')) + '</h2><p class="muted small">' + esc(U.humanError(e)) + '</p><button class="btn" onclick="location.reload()">↻</button></div></div>'; }
   function start(s) {
     if (s.role === 'admin' && !s.tenantId) { location.href = 'admin.html'; return; }
+    if (!s.tenantId) return window.Auth.onboard(s, start); // first Google/Apple sign-in
     state.session = s;
     Promise.all([S.getTenant(), S.plans()]).then(function (r) {
       state.tenant = r[0]; state.plans = r[1];

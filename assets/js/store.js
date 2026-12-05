@@ -159,6 +159,14 @@
       audit(db, 'tenant.signup', o.businessName); save(); return Promise.resolve(clone(db.session));
     },
     signOut: function () { var db = load(); db.session = null; save(); return Promise.resolve(); },
+    // Demo: Google/Apple sign-in is simulated as the demo business owner (or demo admin on admin.html)
+    socialSignIn: function (provider, asAdmin) { return this.demoLogin(asAdmin ? 'admin' : 'owner'); },
+    completeOnboarding: function (o) {
+      var db = load(), s = db.session || {};
+      if (!s.email) return Promise.reject(err('not_signed_in'));
+      db.users = db.users.filter(function (u) { return !(u.email === s.email && !u.tenantId); }); // replace the tenant-less social user
+      return this.signUp({ email: s.email, businessName: o.businessName, phone: o.phone, country: o.country });
+    },
 
     getTenant: function () { var t = T(load()); var c = clone(t); delete c.data; return Promise.resolve(c); },
     updateTenant: function (patch) {
@@ -325,7 +333,9 @@
       .then(function (m) {
         fb.app = m[0].initializeApp(CFG.firebase); fb.A = m[1]; fb.F = m[2]; fb.Fn = m[3];
         fb.auth = fb.A.getAuth(fb.app); fb.db = fb.F.getFirestore(fb.app); fb.fns = fb.Fn.getFunctions(fb.app, CFG.functionsRegion || 'me-central2');
-        return new Promise(function (res) { var un = fb.A.onAuthStateChanged(fb.auth, function () { un(); res(); }); });
+        // finish a Google/Apple redirect sign-in if one is in progress
+        return fb.A.getRedirectResult(fb.auth).catch(function (e) { fb.redirectError = e; })
+          .then(function () { return new Promise(function (res) { var un = fb.A.onAuthStateChanged(fb.auth, function () { un(); res(); }); }); });
       });
     return FB;
   }
@@ -354,6 +364,20 @@
         .then(function () { return call('createTenant', { businessName: o.businessName, phone: o.phone, country: o.country || 'SA' }); })
         .then(function () { return Fire.session(); });
     },
+    socialSignIn: function (provider) {
+      return fbLoad().then(function () {
+        var p;
+        if (provider === 'apple') { p = new fb.A.OAuthProvider('apple.com'); p.addScope('email'); p.addScope('name'); p.setCustomParameters({ locale: window.I18N.lang }); }
+        else { p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); }
+        fb.auth.languageCode = window.I18N.lang;
+        return fb.A.signInWithPopup(fb.auth, p).catch(function (e) {
+          // popup blocked (common on phones / in-app browsers) → full-page redirect
+          if (e && /popup-blocked|operation-not-supported-in-this-environment/.test(e.code || '')) return fb.A.signInWithRedirect(fb.auth, p).then(function () { return null; });
+          throw e;
+        });
+      }).then(function (r) { return r ? Fire.session() : null; });
+    },
+    completeOnboarding: function (o) { return call('createTenant', { businessName: o.businessName, phone: o.phone, country: o.country || 'SA' }).then(function () { return Fire.session(); }); },
     resetPassword: function (email) { return fbLoad().then(function () { return fb.A.sendPasswordResetEmail(fb.auth, email); }); },
     signOut: function () { return fbLoad().then(function () { return fb.A.signOut(fb.auth); }); },
     getTenant: function () { return fb.F.getDoc(fb.F.doc(fb.db, 'tenants', fsess.tenantId)).then(function (d) { return Object.assign({ id: d.id }, d.data()); }); },

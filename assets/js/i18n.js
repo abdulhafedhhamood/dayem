@@ -37,6 +37,7 @@
       actor: 'المستخدم', action: 'العملية', details: 'التفاصيل',
       promo_not_found: 'الكود غير موجود', promo_inactive: 'الكود غير مفعل', promo_not_started: 'الكود لم يبدأ بعد', promo_expired: 'انتهت صلاحية الكود', promo_used_up: 'تم استنفاد الكود', promo_wrong_plan: 'الكود لا ينطبق على هذه الباقة', promo_wrong_cycle: 'الكود لا ينطبق على دورة الفوترة هذه', promo_first_only: 'الكود لأول دفعة فقط', promo_already_used: 'استخدمت هذا الكود من قبل', promo_applied: 'تم تطبيق الخصم',
       login: 'تسجيل الدخول', signup: 'إنشاء حساب', password: 'كلمة المرور', business_name: 'اسم المنشأة', demo_enter: 'دخول تجريبي للمنشأة', demo_admin: 'دخول تجريبي للإدارة', demo_mode: 'وضع العرض التجريبي — البيانات محفوظة في متصفحك فقط', reset_demo: 'إعادة ضبط البيانات التجريبية', no_account: 'ليس لديك حساب؟', have_account: 'لديك حساب؟', agree_terms: 'أوافق على الشروط والأحكام وسياسة الخصوصية', forgot: 'نسيت كلمة المرور؟',
+      sso_google: 'المتابعة باستخدام Google', sso_apple: 'المتابعة باستخدام Apple', or_email: 'أو بالبريد الإلكتروني', complete_profile: 'أكمل بيانات منشأتك',
       not_admin: 'هذا الحساب ليس لديه صلاحيات الإدارة', welcome: 'أهلاً', loading: 'جاري التحميل...', error_generic: 'حدث خطأ، حاول مرة أخرى', offline: 'لا يوجد اتصال بالإنترنت'
     },
     en: {
@@ -73,6 +74,7 @@
       actor: 'User', action: 'Action', details: 'Details',
       promo_not_found: 'Code not found', promo_inactive: 'Code is inactive', promo_not_started: 'Code not active yet', promo_expired: 'Code expired', promo_used_up: 'Code fully redeemed', promo_wrong_plan: 'Code not valid for this plan', promo_wrong_cycle: 'Code not valid for this billing cycle', promo_first_only: 'Code valid on first payment only', promo_already_used: 'You already used this code', promo_applied: 'Discount applied',
       login: 'Log in', signup: 'Create account', password: 'Password', business_name: 'Business name', demo_enter: 'Try business demo', demo_admin: 'Try admin demo', demo_mode: 'Demo mode — data is stored in your browser only', reset_demo: 'Reset demo data', no_account: 'No account?', have_account: 'Have an account?', agree_terms: 'I agree to the Terms and Privacy Policy', forgot: 'Forgot password?',
+      sso_google: 'Continue with Google', sso_apple: 'Continue with Apple', or_email: 'or with email', complete_profile: 'Complete your business details',
       not_admin: 'This account has no admin access', welcome: 'Welcome', loading: 'Loading...', error_generic: 'Something went wrong, please try again', offline: 'You are offline'
     }
   };

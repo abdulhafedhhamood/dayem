@@ -23,7 +23,7 @@ The pages work on phones, tablets and desktops, in Arabic (right-to-left) and En
 ## Two modes
 
 - **Demo mode** (default, `assets/js/config.js` → `mode: 'demo'`). Everything runs in the browser with sample data, so it is good for showing the product on GitHub Pages. **No real messages or payments are sent.** You can log in as the business demo or the admin demo from the login screen.
-- **Live mode** (`mode: 'firebase'`). Real accounts, database, sending and payments. Set it up as described below.
+- **Live mode** (`mode: 'firebase'`). Real accounts (email, Google or Apple sign-in), database, sending and payments. Set it up as described below.
 
 ## Live on GitHub Pages
 
@@ -36,6 +36,13 @@ Settings → Pages → *Deploy from a branch* → `main` / root. The site is ser
    - Enable **Authentication → Email/Password**.
    - Add a Web app and copy its config into `assets/js/config.js`, then set `mode: 'firebase'`.
    - Add your GitHub Pages domain under Authentication → Settings → Authorized domains.
+   - **Google sign-in:** Authentication → Sign-in method → Google → Enable. Nothing else is needed.
+   - **Apple sign-in:** this needs an Apple Developer account (99 USD a year).
+     - In Apple Developer → Identifiers, create a **Services ID**, enable *Sign in with Apple*, and add the return URL `https://<project>.firebaseapp.com/__/auth/handler`.
+     - Create a **Key** with Sign in with Apple enabled.
+     - In Firebase → Sign-in method → Apple, enter the Services ID, Team ID, Key ID and private key.
+   - The first time someone signs in with Google or Apple, Dayem asks for their business name, mobile and country, then creates their business account with a 14-day trial.
+   - The buttons use generic icons. If you publish native apps, swap in the official button artwork from Google's and Apple's brand guidelines, because App Review checks it.
 2. **Install the Firebase CLI** and deploy:
 
    ```bash

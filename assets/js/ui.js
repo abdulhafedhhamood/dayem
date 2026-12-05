@@ -53,6 +53,9 @@
     var map = { 'auth/invalid-credential': window.I18N.lang === 'ar' ? 'البريد أو كلمة المرور غير صحيحة' : 'Wrong email or password', 'auth/wrong-password': window.I18N.lang === 'ar' ? 'البريد أو كلمة المرور غير صحيحة' : 'Wrong email or password',
       'auth/email-already-in-use': window.I18N.lang === 'ar' ? 'البريد مسجل مسبقاً' : 'Email already registered', 'auth/weak-password': window.I18N.lang === 'ar' ? 'كلمة المرور ضعيفة (6 أحرف على الأقل)' : 'Password too weak (min 6 chars)',
       limit_customers: window.I18N.lang === 'ar' ? 'وصلت للحد الأقصى من العملاء في باقتك — قم بالترقية' : 'Customer limit reached for your plan — please upgrade',
+      'auth/account-exists-with-different-credential': window.I18N.lang === 'ar' ? 'هذا البريد مسجل بطريقة دخول أخرى — ادخل بالطريقة السابقة' : 'This email already uses another sign-in method — use that one',
+      'auth/unauthorized-domain': window.I18N.lang === 'ar' ? 'النطاق غير مصرح له في إعدادات Firebase' : 'Domain not authorized in Firebase settings',
+      'auth/operation-not-allowed': window.I18N.lang === 'ar' ? 'طريقة الدخول هذه غير مفعلة بعد' : 'This sign-in method is not enabled yet',
       duplicate_code: window.I18N.lang === 'ar' ? 'الكود موجود مسبقاً' : 'Code already exists', forbidden: window.I18N.lang === 'ar' ? 'ليست لديك صلاحية' : 'Not allowed', 'permission-denied': window.I18N.lang === 'ar' ? 'ليست لديك صلاحية' : 'Not allowed' };
     if (map[c]) return map[c];
     if (window.I18N.dict.ar[c]) return t(c);

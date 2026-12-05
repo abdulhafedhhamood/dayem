@@ -36,6 +36,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.icon{width:44px;padding:0}.btn.icon.sm{width:36px}
 .btn.block{width:100%}
 
+/* Social sign-in */
+.btn.social{font-weight:600;gap:10px}
+.btn.social.google{background:#fff;color:#1f1f1f;border-color:#747775}.btn.social.google:hover{background:#f5f6f7}
+.btn.social.apple{background:#000;color:#fff}.btn.social.apple:hover{background:#222}
 /* Forms */
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field label{font-weight:600;font-size:.92em;color:var(--ink-2)}
